@@ -1,0 +1,33 @@
+name: Check handbook
+on: [push, pull_request, merge_group]
+permissions:
+  contents: read
+jobs:
+  handbook:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: docs
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: getpatched/actions
+          ref: a777d68174a0c9ec801c2f59918121c17eb7c51b
+          path: lab/tooling
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: getpatched/platform
+          ref: 21ee0cf10d18bb76e92d982d4d173459a2031b7a
+          path: lab/platform
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: getpatched/packaging-libgit2
+          ref: dc0f86e4fd044a9436ae8b196a42fd18acab562f
+          path: lab/recipe
+          persist-credentials: false
+      - name: Check documentation and pinned recipe results
+        run: python3 -B docs/checks/handbook.py --lab lab
