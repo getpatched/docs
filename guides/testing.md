@@ -35,7 +35,7 @@ For every `ci/<target-id>/` directory supply **both installed hooks** and **exac
 
 The [builder](https://github.com/getpatched/actions/blob/20dc96a00b1464032d004d745e774549a4730728/scripts/build.sh) sets `DEB_BUILD_OPTIONS='check parallel=1'` and calls `dpkg-buildpackage`. Review `debian/rules` and the log for actual test counts, exclusions and skips. It reapplies the quilt series before an extra suite. The suite runs offline. Declare its dependencies up front.
 
-A missing or failing test blocks the build. Investigate skipped cases and ignored failures. Only individual supported skip records may be approved in a reviewed change to the [shared list](https://github.com/getpatched/actions/blob/20dc96a00b1464032d004d745e774549a4730728/scripts/approved-skips.json). Bind the source, target, version, phase, suite and line digest to a reason, review PR and expiry. Never suppress failed assertions or reduce the minimum to achieve a green build.
+A missing or failing test blocks the build. Investigate skipped cases and ignored failures. The default path requires an individual supported skip record in the [shared list](https://github.com/getpatched/actions/blob/20dc96a00b1464032d004d745e774549a4730728/scripts/approved-skips.json). Bind the source, target, version, phase, suite and line digest to a reason, review PR and expiry. Never suppress failed assertions or reduce the minimum to achieve a green build.
 
 ### Supply test data before the build
 
@@ -98,7 +98,9 @@ is one suite-level result. Claim individual case coverage only when the harness 
 By default every reported ID must pass. Where a package has mutually exclusive configurations, require a
 reviewed, version-specific inventory outside the recipe. For example, the
 [curl review](https://github.com/getpatched/actions/pull/26) covers a single Trixie amd64 source descriptor,
-candidate version and profile matrix. Never copy those exclusions to another package or target.
+candidate version and profile matrix. The shared parser checks this inventory before the default skip list.
+Read `nativeApplicability` in `test-evidence.json` for the two distribution builds and each profile's
+`coverage.json` for paired outcomes. Never copy those exclusions to another package or target.
 
 * Read the upstream feature requirement for each ID. Check the actual runtime capability. A symbol in a library can still return an explicit unsupported result.
 * Keep all upstream-disabled cases visible. Record the exact reason, alternative profile or remaining gap, review link and expiry. Treat a changed reason, missing ID, failed probe or expired review as a blocker.
