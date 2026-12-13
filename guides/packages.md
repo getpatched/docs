@@ -25,7 +25,9 @@ Containers share the host kernel. Record any ABI or kernel requirement separatel
 
 ## 3. Prepare the public repository
 
-Build the initial tree locally before exposing a new `getpatched/packaging-<source>` repository to directory discovery. An incomplete default branch can interrupt refreshes for everyone. Start with the [libgit2 manifest](https://github.com/getpatched/packaging-libgit2/blob/dc0f86e4fd044a9436ae8b196a42fd18acab562f/package-manifest.json) and [Jammy target](https://github.com/getpatched/packaging-libgit2/blob/dc0f86e4fd044a9436ae8b196a42fd18acab562f/targets/ubuntu/jammy-amd64.json) as structural examples. Replace every source-specific value, notice, fixture and test. Avoid copying another package's release requests.
+For a new source, [use the public package template](https://github.com/getpatched/packaging-template/generate). Follow the [worked example and setup steps](https://github.com/getpatched/packaging-template) to prepare verified source pins, notices and installed tests outside the checkout. Generate a CI-only baseline and replace the starter files in one reviewed PR. Keep the exact `.getpatched-template` marker on the default branch until then. Create the maintained branches only after the complete recipe merges. The directory ignores a new marked copy without a manifest or separate maintained branches. An incomplete real recipe can block refreshes for everyone.
+
+The generator starts a new source at serial 1. For an existing source, edit the maintained recipe in place. Compare the [libgit2 manifest](https://github.com/getpatched/packaging-libgit2/blob/dc0f86e4fd044a9436ae8b196a42fd18acab562f/package-manifest.json) and [Jammy target](https://github.com/getpatched/packaging-libgit2/blob/dc0f86e4fd044a9436ae8b196a42fd18acab562f/targets/ubuntu/jammy-amd64.json) for examples. Avoid copying another package's release requests.
 
 ```text
 package-manifest.json
@@ -68,7 +70,7 @@ Include the exact source version in `supportedSourceVersions`. Each target pins 
 
 Use the [thin caller](https://github.com/getpatched/packaging-curl/blob/fdfd7b44ab0c4ccdd55b1c932f7971cc95a0e6b2/.github/workflows/package-ci.yml). Adjust branch names. Keep pull request, merge queue, maintained-branch push and manual events. Set `contents: read`. Pin the reusable build workflow and `tooling_ref` to the same full reviewed Actions commit accepted by [Platform handoff](https://github.com/getpatched/platform/blob/main/scripts/recipe_handoff.py). Enable `paired_scan: true`. Keep any scheduled drift job separate. A drift run checks archive movement and cannot replace a build. Keep credentials and publication steps out of the caller.
 
-Validate locally with [the first recipe exercise](setup.md), substituting the checkout and canonical repository name. Get an independent review of the initial tree. Bootstrap the public repo with that complete tree, create the maintained branch, and verify both branches run CI. Require PRs and the actual `package / Package CI` result on default and maintained branches. Block force pushes and deletion. Check the first hosted logs and [directory](community.md). For an existing repo use a PR to the maintained branch and update default-branch references as needed.
+Validate locally with [the first recipe exercise](setup.md), substituting the checkout and canonical repository name. Get an independent review of the initial tree. Merge the complete tree after the package checks pass, create the maintained branch and verify both branches run CI. Require PRs and the actual `package / Package CI` result on default and maintained branches. Block force pushes and deletion. Check the first hosted logs and [directory](community.md). For an existing repo use a PR to the maintained branch and update default-branch references as needed.
 
 ## 6. Decide whether to onboard for release
 
