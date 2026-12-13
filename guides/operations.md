@@ -23,7 +23,8 @@ The production Worker uses `ASSETS` for the website and `RELEASES` for a private
 
 | Process | Trigger | Effect |
 | --- | --- | --- |
-| Package CI | Caller branch events, PRs and manual checks | Tests the declared matrix. A separate drift job may follow a package-specific schedule. |
+| Package CI | Caller branch events, PRs, manual checks and weekly default-branch retests in the new template | Tests the declared matrix. A separate drift job may follow a package-specific schedule. |
+| [Upstream watch](https://github.com/getpatched/actions/actions/workflows/upstream-watch.yml) | Wednesday at 07:41 UTC and manual runs on main | Tracks public metadata and repeats pinned diagnostic builds. No staging. |
 | Worker reconciliation | Every minute for release reconciliation, every 15 minutes for sponsors | Checks due work or entitlements. A deadline alone does not sign a snapshot. |
 | [Repository snapshot](https://github.com/getpatched/platform/actions/workflows/repository-snapshot.yml) | After successful staging, scheduled at minutes 07, 22, 37 and 52, plus weekly maintenance and manual operations | Builds changed indexes. An unchanged healthy inventory can legitimately skip signing. |
 | [Directory refresh](https://github.com/getpatched/platform/actions/workflows/recipe-directory.yml) | After successful snapshot workflows, every four hours or manually | Replaces the website observation and can trigger package request reconciliation. |
@@ -47,3 +48,18 @@ These are configured UTC schedules. Check delivered runs. GitHub may delay a sch
 | Public queue is empty | Distinguish a valid empty feed from a failed fetch. Check form labels, required headings, sync result and Pages deployment | Correct the form or reviewed association, then retry sync. Keep package operations separate. |
 
 **Recovery** · Manual snapshot `inventory` inspects both channels without signing. A successful run can still trigger downstream directory and queue jobs. `publish`, `prune` and `rollback` change state. Require explicit approval and the [recovery runbook](https://github.com/getpatched/platform/blob/main/docs/operations-runbook.md#recovery-and-key-custody). For rollback capture the channel, target, retained ID, current active ID and ETag. Stop if the pointer changed, the candidate is ineligible or clients would regress. Never delete records, retag immutable versions or reset the sponsor clock.
+
+
+## Investigate a blocked package
+
+Open the [watch workflow](https://github.com/getpatched/actions/blob/main/.github/workflows/upstream-watch.yml).
+The metadata job compares eight signals from the Poppler fixture and signing change, libpng issue,
+curl disabled list and Debian Trixie stable package versions. The four version signals exclude
+the updates and security pockets. Check those separately using signed-index drift. A changed value needs review. An unavailable
+feed means the check could not establish the current value. Neither result authorizes a new source pin.
+
+The diagnostic jobs independently retry the pinned Trixie Poppler and curl recipes, curl's three
+[source profiles](testing.md#compare-test-cases) and Focal libpng installed regressions. Use the job log
+and retained reports to distinguish download or build errors from actual nonpasses. Update or retire the
+reviewed retry pins when the tracked recipe changes. A passing retry requires follow-up on the package PR.
+Only a successful push to the configured branch can supply handoff evidence.
