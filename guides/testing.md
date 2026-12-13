@@ -4,6 +4,16 @@
 
 The package repository runs the distribution build and ordinary-use tests. Platform independently reproduces the security behavior on a baseline and candidate. Review evidence from both. A scanner result alone cannot show that a regression was fixed.
 
+## Separate the package change from the test environment
+
+| Change | Where to put it | What reviewers should check |
+| --- | --- | --- |
+| Security backport | Package patch series and patch metadata | Reference the upstream commit, affected versions, prerequisites, distro-specific changes and the exact installed baseline and candidate results. |
+| Build compatibility | Separate, narrowly scoped packaging patch | Explain the compiler, library or OS constraint. Show how the change affects the shipped source and binaries. |
+| Test environment | Target CI directory and test files | Pin fixtures and helper sources. Keep them out of the shipped package, preserve the original assertions and run the same setup on both sides of a comparison. |
+
+An upstream fix is a change from the original project. GetPatched can review and backport it without waiting for a distribution update. An upstream advisory alone cannot establish that the backport works. Keep any [unconfirmed installed baseline](https://github.com/getpatched/packaging-libpng1.6/blob/main/README.md#patch-status) blocked.
+
 ## Package CI
 
 Open the [shared workflow](https://github.com/getpatched/actions/blob/20dc96a00b1464032d004d745e774549a4730728/.github/workflows/package-ci.yml) at the pin selected by your caller. Each regular, non-drift target build resolves source assets, verifies downloads, materializes the recipe, builds the source package and binaries, and tests a temporary signed repository. The test clients check signatures, source retrieval and installed versions. Keep paired scanning enabled. The [template](https://github.com/getpatched/packaging-template) pins both the build workflow and its tooling to the same reviewed commit. The pinned [setup lab](setup.md) is a historical exercise and cannot supply current release evidence.
@@ -17,6 +27,7 @@ For every `ci/<target-id>/` directory supply **both installed hooks** and **exac
 | `upstream-tests.json` | Run upstream commands on the patched tree. Mark setup commands with `"setup": true`. Each remaining command must emit a recognized passing harness result. |
 | `upstream.sh` | Run a custom offline suite and write passing JUnit cases to `/reports/upstream-junit.xml`. |
 | `test-assets.json` | Pin external test inputs by approved HTTPS origin, exact byte count and SHA-256. See the [asset verifier](https://github.com/getpatched/actions/blob/20dc96a00b1464032d004d745e774549a4730728/scripts/test_assets.py). |
+| `build-user.txt` and `prepare-tests.sh` | On [supporting revisions](https://github.com/getpatched/actions/blob/6163154b16a5467df5c128d57c448e8cb101d7f7/scripts/build.sh), select `gpbuild` and prepare test helpers offline before distribution tests. The hook receives `native`, `baseline` or `patched`. |
 | `smoke.sh` and `smoke-dependencies.txt` | Exercise an installed binary on normal input and check the output. Include tools for installed distro tests here as needed. |
 | `compatibility.sh` and `compatibility-dependencies.txt` | Build and run a small consumer against the installed headers and library. Check both exit status and behavior. |
 | `test-matrix.json` and `coverage.sh` | Optional pair for [supplemental source comparisons](testing.md#compare-test-cases). |
@@ -31,6 +42,10 @@ A missing or failing test blocks the build. Investigate skipped cases and ignore
 If a distribution runs upstream tests inside `dpkg-buildpackage`, a post-build hook is too late to supply their fixtures. The [fixture-aware builder](https://github.com/getpatched/actions/blob/20dc96a00b1464032d004d745e774549a4730728/scripts/fixture_data.py) accepts a pinned gzip tarball named `test-data.tar.gz`. Package CI and the [Platform builder](https://github.com/getpatched/platform/blob/c087fe2b9987f481504d9f52fd44187258ef2248/scripts/build-package.py) verify the download before the offline build. Both mount the assets read-only at `/test-assets`. The loader copies regular files from `<root>/unittestcases/` and the sibling PDFs matching `<root>/tests/*.pdf` into `/build/test/`, preserving both directories before the distribution tests. Other filenames are available for explicit upstream commands.
 
 Use the project's published corpus and pin an immutable revision. Check the [entry and size limits](https://github.com/getpatched/actions/blob/20dc96a00b1464032d004d745e774549a4730728/README.md) and review the test data license. Keep fixtures out of source packages. Verify the native test counts and failing assertions on every target. A matching checksum only establishes which files were tested.
+
+For example, the [Trixie Poppler fixture loader](https://github.com/getpatched/actions/blob/48d581a498b3b174ac10feb9079562f602d015db/scripts/fixture_data.py) pins the original and corrected PDF hashes. It adjusts unsigned padding in the test copy. Both signed byte ranges and the signature remain unchanged. The original signer assertion must still pass. Verify the stock client rejects a changed signed byte as a negative control.
+
+When a test needs a server feature missing from the distro helper, build a private test executable from pinned inputs inside the offline container. Require a feature check and an actual successful test. A failed server startup blocks verification. Never install test-only libraries into the client or replace its normal runtime dependencies.
 
 For an existing release target, coordinate any caller upgrade with the [Platform handoff policy](https://github.com/getpatched/platform/blob/main/scripts/recipe_handoff.py). Both the reusable workflow and its required evidence step must use the exact revision accepted for that target. The starter generates build-only recipes.
 
@@ -57,7 +72,7 @@ Use one to 32 uniquely named suites, argv arrays and timeouts of 1–1800 second
 ### Compare test cases
 
 Confirm the caller supports comparisons first. The baseline tooling at `20dc96a0` supports them.
-The enrolled revisions `634a9768` and `e2f2ea3c` do not. Adding files alone cannot enable those jobs.
+The earlier revisions `634a9768` and `e2f2ea3c` do not. Debian Poppler now selects `48d581a4`. Adding files alone cannot enable those jobs.
 Coordinate any release caller upgrade with Platform. Before claiming coverage, verify each
 `Compare source tests` job and its `source-coverage-<target>-<profile>-<attempt>` artifact.
 
@@ -74,9 +89,21 @@ is one suite-level result. Claim individual case coverage only when the harness 
 3. Check both phases in the same profile. The baseline uses the pinned distribution source. The patched phase
    adds the selected recipe changes. The two offline containers share the same immutable builder image.
    Inspect `coverage.json` for input commits, errors, changed IDs and lost or gained passes. Verify the paired
-   toolchain inventory against its recorded SHA-256. A skip in both phases still blocks the job.
+   toolchain inventory against its recorded SHA-256. A matching skip in both phases is insufficient evidence of applicability.
 4. Keep normal distribution, installed and scan checks. Source comparisons cannot qualify a release or replace
    Platform's installed regression proof. A successful alternative profile cannot cancel a failure elsewhere.
+
+### Review feature-dependent cases
+
+By default every reported ID must pass. Where a package has mutually exclusive configurations, require a
+reviewed, version-specific inventory outside the recipe. For example, the
+[curl review](https://github.com/getpatched/actions/pull/26) covers a single Trixie amd64 source descriptor,
+candidate version and profile matrix. Never copy those exclusions to another package or target.
+
+* Read the upstream feature requirement for each ID. Check the actual runtime capability. A symbol in a library can still return an explicit unsupported result.
+* Keep all upstream-disabled cases visible. Record the exact reason, alternative profile or remaining gap, review link and expiry. Treat a changed reason, missing ID, failed probe or expired review as a blocker.
+* Reconcile the raw summaries and case inventory. Count only explicit passes. Check each backend separately, then compare the paired profiles. An expected Windows-only exclusion establishes no Windows support.
+* Review the installed client and development library, signed source retrieval and paired scan evidence separately. Supplemental tests cannot establish release eligibility.
 
 ### Validate a working recipe
 
