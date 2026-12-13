@@ -16,7 +16,7 @@ For every `ci/<target-id>/` directory supply **both installed hooks** and **exac
 | `native-tests.json` | Choose a distribution build that runs upstream tests. Set `{"format":"ctest","minimum":1}` with the reviewed minimum count. Supported formats are `ctest`, `automake` and `openssh`. |
 | `upstream-tests.json` | Run upstream commands on the patched tree. Mark setup commands with `"setup": true`. Each remaining command must emit a recognized passing harness result. |
 | `upstream.sh` | Run a custom offline suite and write passing JUnit cases to `/reports/upstream-junit.xml`. |
-| `test-assets.json` | Pin external test inputs for the build. Follow the [asset validator](https://github.com/getpatched/actions/blob/e2f2ea3c995fb909b73d7bb643177315bf058798/scripts/test_assets.py). |
+| `test-assets.json` | Pin external test inputs for Package CI. The [Platform builder](https://github.com/getpatched/platform/blob/main/scripts/build-package.py) currently has no `/test-assets` mount. Add reviewed support there before onboarding a release that depends on one. Follow the [asset validator](https://github.com/getpatched/actions/blob/e2f2ea3c995fb909b73d7bb643177315bf058798/scripts/test_assets.py). |
 | `smoke.sh` and `smoke-dependencies.txt` | Exercise an installed binary on normal input and check the output. Include tools for installed distro tests here as needed. |
 | `compatibility.sh` and `compatibility-dependencies.txt` | Build and run a small consumer against the installed headers and library. Check both exit status and behavior. |
 | `autopkgtest.sh` | Optional. When present, write the passing case results to `/reports/autopkgtest-summary.txt`. A selected probe does not establish a full autopkgtest pass. |
