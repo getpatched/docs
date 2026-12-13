@@ -6,14 +6,14 @@ Start with a successful **push** to the protected maintained branch. Record the 
 
 ## 1. Check the handoff without dispatching
 
-On Platform main with GitHub CLI read access, run this example while its artifacts remain available. It reads run and artifact metadata. The [manual handoff workflow](https://github.com/getpatched/platform/actions/workflows/recipe-handoff.yml) offers the same check with `verify` left off.
+On Platform main with GitHub CLI read access, set `RUN_URL` to the current successful Jammy push attempt that uses the accepted tooling pin. It reads run and artifact metadata. The [manual handoff workflow](https://github.com/getpatched/platform/actions/workflows/recipe-handoff.yml) offers the same check with `verify` left off.
 
 ```bash
 python3 -B scripts/recipe_handoff.py --target ubuntu-jammy-amd64 \
-  --run-url https://github.com/getpatched/packaging-libgit2/actions/runs/49010709220/attempts/1
+  --run-url "${RUN_URL:?Set the URL of the reviewed push attempt}"
 ```
 
-Check the returned `source_commit`, target, attempt and artifact digest against [the original push](https://github.com/getpatched/packaging-libgit2/actions/runs/49010709220). An expired artifact or a newer attempt invalidates this example for a new handoff. The validator checks workflow identity, the reviewed Actions pin, job and step conclusions, and an unexpired build-input artifact with a GitHub digest. The queue checks additional policy and ref constraints.
+Check the returned `source_commit`, target, attempt and artifact digest against that push. The [historical run](https://github.com/getpatched/packaging-libgit2/actions/runs/49010709220) uses an older tooling pin and cannot qualify for a new handoff. The validator checks workflow identity, the reviewed Actions pin, job and step conclusions, and an unexpired build-input artifact with a GitHub digest. The queue checks additional policy and ref constraints.
 
 ## 2. Open a verification-only package PR
 
@@ -47,7 +47,7 @@ Stop here for ordinary testing. A release request can publish real binaries. Obt
 | Authorized operator | In the protected `getpatched-index-build` environment approve the exact **annotated tag object** as `getpatched/packaging-<source>@<tag-object-sha>` in `GETPATCHED_APPROVED_TAG_OBJECT`. The commit SHA is a different object. Verify the dedicated Platform dispatch credential and clear the single approval after processing. |
 | Package maintainer | Through a reviewed default-branch PR request `operation` of `release` only for that authorized target. Confirm the exact approved tag, version, commit and current push evidence again. |
 
-The package-owned route requests Platform verification with staging enabled. The [manual Platform route](https://github.com/getpatched/platform/blob/main/docs/operations-runbook.md) has a separate `stage_on_success` control with real publication effects. Leave it off for testing and never use it to work around a rejected request. See [operator requirements](https://github.com/getpatched/platform/blob/main/docs/package-requests.md) for the dispatch credential and rotation check.
+The package-owned route requests Platform verification with staging enabled. The [manual Platform route](https://github.com/getpatched/platform/blob/main/docs/operations-runbook.md) has a separate `stage_on_success` control with real publication effects. Leave it off for testing. Both routes require the approved tag and package request, the exact reviewed workflow and a passing test evidence step. Staging compares the current proof with verification and retests the rebuilt binaries. To withdraw approval, cancel active verification and staging runs immediately and clear the protected approval. Each workflow captures the value when its approval job runs. See [operator requirements](https://github.com/getpatched/platform/blob/main/docs/package-requests.md) for the dispatch credential and rotation check.
 
 ## 4. Follow the authorized release
 

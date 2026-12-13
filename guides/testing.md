@@ -6,20 +6,24 @@ The package repository runs the distribution build and ordinary-use tests. Platf
 
 ## Package CI
 
-Open the [shared workflow](https://github.com/getpatched/actions/blob/a777d68174a0c9ec801c2f59918121c17eb7c51b/.github/workflows/package-ci.yml) at the pin selected by your caller. Each matrix job resolves source assets, verifies downloads, materializes the recipe, builds the source package and binaries, and tests a temporary signed repository. The test clients check signatures, source retrieval and installed versions. Configure paired scanning in the caller.
+Open the [shared workflow](https://github.com/getpatched/actions/blob/315e5589f7644fbefadc1c5359d9be38c3d34be2/.github/workflows/package-ci.yml) at the pin selected by your caller. Each matrix job resolves source assets, verifies downloads, materializes the recipe, builds the source package and binaries, and tests a temporary signed repository. The test clients check signatures, source retrieval and installed versions. Keep paired scanning enabled. The [template](https://github.com/getpatched/packaging-template) pins both the build workflow and its tooling to the same reviewed commit. The pinned [setup lab](setup.md) is a historical exercise and cannot supply current release evidence.
 
-Use `ci/<target-id>/` in the recipe for these files.
+For every `ci/<target-id>/` directory supply **both installed hooks** and **exactly one upstream test definition**. The [policy and parser](https://github.com/getpatched/actions/blob/315e5589f7644fbefadc1c5359d9be38c3d34be2/scripts/suite_policy.py) reject missing evidence and recognized failure and skip summaries even on zero exit. Inspect the logs and delegated scripts in review. Static checks cannot prove a shell assertion is meaningful.
 
 | File | When and why |
 | --- | --- |
 | `dependencies.txt` | Extra build or upstream-test packages, one per line. |
-| `upstream-tests.json` **or** `upstream.sh` | Additional tests in the patched source root after the native build. Choose one. Both together fail validation during the build. |
-| `test-assets.json` | Pin external test inputs for the build. Follow the [asset validator](https://github.com/getpatched/actions/blob/a777d68174a0c9ec801c2f59918121c17eb7c51b/scripts/test_assets.py). |
+| `native-tests.json` | Choose a distribution build that runs upstream tests. Set `{"format":"ctest","minimum":1}` with the reviewed minimum count. Supported formats are `ctest`, `automake`, `fate` and `openssh`. |
+| `upstream-tests.json` | Run upstream commands on the patched tree. Mark setup commands with `"setup": true`. Each remaining command must emit a recognized passing harness result. |
+| `upstream.sh` | Run a custom offline suite and write passing JUnit cases to `/reports/upstream-junit.xml`. |
+| `test-assets.json` | Pin external test inputs for the build. Follow the [asset validator](https://github.com/getpatched/actions/blob/315e5589f7644fbefadc1c5359d9be38c3d34be2/scripts/test_assets.py). |
 | `smoke.sh` and `smoke-dependencies.txt` | Exercise an installed binary on normal input and check the output. Include tools for installed distro tests here as needed. |
 | `compatibility.sh` and `compatibility-dependencies.txt` | Build and run a small consumer against the installed headers and library. Check both exit status and behavior. |
-| `autopkgtest.sh` | Run relevant installed distribution tests and record precisely which cases ran. A selected probe does not establish a full autopkgtest pass. |
+| `autopkgtest.sh` | Optional. When present, write the passing case results to `/reports/autopkgtest-summary.txt`. A selected probe does not establish a full autopkgtest pass. |
 
-The [builder](https://github.com/getpatched/actions/blob/a777d68174a0c9ec801c2f59918121c17eb7c51b/scripts/build.sh) sets `DEB_BUILD_OPTIONS='check parallel=1'` and calls `dpkg-buildpackage`. Review `debian/rules` and the log for actual test counts, exclusions and skips. It reapplies the quilt series before an extra suite. The suite runs offline. Declare its dependencies up front.
+The [builder](https://github.com/getpatched/actions/blob/315e5589f7644fbefadc1c5359d9be38c3d34be2/scripts/build.sh) sets `DEB_BUILD_OPTIONS='check parallel=1'` and calls `dpkg-buildpackage`. Review `debian/rules` and the log for actual test counts, exclusions and skips. It reapplies the quilt series before an extra suite. The suite runs offline. Declare its dependencies up front.
+
+A missing or failing test blocks the build. Investigate skipped cases and ignored failures. Only individual supported skip records may be approved in a reviewed change to the [shared list](https://github.com/getpatched/actions/blob/315e5589f7644fbefadc1c5359d9be38c3d34be2/scripts/approved-skips.json). Bind the source, target, version, phase, suite and line digest to a reason, review PR and expiry. Never suppress failed assertions or reduce the minimum to achieve a green build.
 
 ### Choose an upstream suite
 
@@ -51,16 +55,16 @@ python3 -B tooling/scripts/build_ci.py --platform platform --recipe recipe \
   --policy jammy.json --reports reports-jammy --paired-scan
 ```
 
-For other targets substitute the validated policy and a fresh output directory. Review the build log and `build-inputs.json`. A missing hook may only warn. Record it as unconfigured. A local build cannot supply the hosted push evidence required by the release queue.
+For other targets substitute the validated policy and a fresh output directory. Review the build log and `build-inputs.json`. Confirm the logs show real assertions for both installed hooks. The historical lab predates the mandatory checks. A local build cannot supply the hosted push evidence required by the release queue.
 
 ### Read the hosted artifacts
 
 - `package-test-results-<target>-<attempt>` may include `upstream-junit.xml`, `autopkgtest-summary.txt`, `compatibility.txt`, `signed-apt.txt` and `vulnerability-comparison.json`. Read contents and warnings. Review unexpected new findings. Paired scan output reports differences and does not adjudicate every finding.
-- `package-build-inputs-<target>-<attempt>` carries `build-inputs.json`, `build-toolchain.tsv`, `signature-verification.txt` and `source-retrieval.txt`. Check the recipe, tooling and Platform commits, archive pins, exact binary versions and artifact digest. An expired artifact breaks the handoff.
+- `package-build-inputs-<target>-<attempt>` carries `test-evidence.json`, `installed-tests.txt`, `build-inputs.json`, `build-toolchain.tsv`, `signature-verification.txt` and `source-retrieval.txt`. Check the recipe, tooling and Platform commits, archive pins, exact binary versions and artifact digest. An expired artifact breaks the handoff.
 
 ## Platform verification
 
-Use [verification only](releases.md) for a package in Platform policy. The [trusted build](https://github.com/getpatched/platform/blob/main/scripts/build-package.py) resolves the exact source commit and runs its own checks. Package-specific upstream hooks belong to Package CI. Review those results separately.
+Use [verification only](releases.md) for a package in Platform policy. The [trusted build](https://github.com/getpatched/platform/blob/main/scripts/build-package.py) resolves the exact source commit and runs its own checks. Package-specific upstream hooks belong to Package CI. Review those results separately. Platform reruns smoke and compatibility offline against its own candidate. Match `installed-hooks.json` to the binary hashes and confirm the private rebuild produces the same report before registration.
 
 1. Define the expected baseline symptom and the expected fixed behavior. Use a bounded, isolated fixture and a normal-use control. Wire it into [the installed regression runner](https://github.com/getpatched/platform/blob/main/verification/regression.py) and test its verdicts in Platform.
 2. Require the exact installed baseline version and the expected reproducible behavior. A missing tool, setup error, unrelated crash or timeout is inconclusive. Require the patched package to satisfy the fixed expectation while retaining normal behavior.
