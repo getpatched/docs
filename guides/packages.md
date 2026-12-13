@@ -50,13 +50,19 @@ LICENSES/
 
 Use the [schemas](https://github.com/getpatched/platform/tree/main/schemas) alongside the [Package CI validator](https://github.com/getpatched/actions/blob/a777d68174a0c9ec801c2f59918121c17eb7c51b/scripts/recipe_ci.py) and [release validator](https://github.com/getpatched/platform/blob/main/scripts/package_recipe.py). A schema-valid file can still conflict with profile, license or release policy.
 
-**Starting with a build-only baseline?** Set `status` to `ci-baseline` in both the target and patch metadata. Keep metadata and target `patches` empty, omit build patches and omit target `releaseAccess`. The validator still expects a positive release serial and candidate version. Baseline status is shared through the metadata file, so keep its target set consistent. A baseline supplies CI evidence only. To introduce a fix, replace both baseline statuses, add the selected security patch and tests, and review the access policy.
+**Starting with a build-only baseline?** Set `status` to `ci-baseline` in both the target and patch metadata. Keep metadata and target `patches` empty, omit build patches and omit target `releaseAccess`. The validator still expects a positive release serial and candidate version. Baseline status is shared through the metadata file, so keep its target set consistent. A baseline supplies CI evidence only. To introduce the first fix, update the affected target set together.
+
+1. Remove the top-level `status` field from `patches/metadata.json` and add the security patch records and test references. The only allowed metadata status is `ci-baseline`.
+2. Change the target's `status` to a candidate state such as `unreleased-development-candidate`. Fill in `source.publishedAt`, a nonempty `patches` list and the complete reviewed `releaseAccess` object.
+3. Recheck the manifest licensing and platform fields, run every declared target and keep publication disabled until separately approved.
 
 ## 4. Pin the source
 
 Authenticate the distribution Release and Sources index for that pocket. Match the source name and exact version. Record the `3.0 (quilt)` descriptor and every required source archive with URL, filename, byte count and SHA-256. Retain the publication reference. Record separately whether the uploader signature was verified. Signed archive metadata alone does not establish that second check.
 
 Include the exact source version in `supportedSourceVersions`. Each target pins one actual source version. Additional supported versions in metadata do not create extra build jobs. Separate releases need their own tested input and immutable evidence. Preserve epochs in Debian versions and match filenames to the archive. For a Debian snapshot override pin both archive imports in `ci/<target-id>/archive-snapshots.json`. Record legitimate vendor binary rebuild suffixes such as `+b1` in `baseline-versions.json` only when verified. Review Platform's independent snapshot pins separately.
+
+**Check for release validator differences.** At the cited Package CI pin, the descriptor filename check strips the epoch from the version. Platform's [release validator at the reviewed revision](https://github.com/getpatched/platform/blob/a5b53e8f2026a947d6397cff5f20bd4f20a24382/scripts/package_recipe.py) checks the full version and accepts only `signatureVerification.verified=false`. A package with an epochless descriptor for an epoch-bearing version or a separately verified uploader signature may pass Package CI but fail release validation. Preserve the archive filename and accurate signature evidence. Stop at CI and request a reviewed Platform change with tests for that input.
 
 ## 5. Wire up CI and review
 

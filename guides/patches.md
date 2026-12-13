@@ -48,4 +48,6 @@ CVE-2026-53584-jammy.patch c1b7d2ba4829ed3d4e611057f1bc3a738dfab38ef9bfab63f6d42
 
 Update matching Platform policy in a separate review when the source is enrolled. The union of selected security CVEs must match `targetCves`. Use `advisoryPackages` or `advisoryPackagesByCve` where a fix covers only some binaries. A documentation subpackage, for example, may ship with a library without containing its affected code.
 
-**Before merging** · Require passing [tests](testing.md), an independent review, a clean Git tree and a fresh push run for the final commit. Refresh digests only after reviewing why the bytes changed.
+**Before merging** · Require passing PR [tests](testing.md) and an independent review of the final diff. Refresh digests only after reviewing why the bytes changed.
+
+**After merging** · Wait for the maintained branch push run to pass on the merged commit. Use that exact push and attempt for [handoff](releases.md).
