@@ -6,24 +6,24 @@ The package repository runs the distribution build and ordinary-use tests. Platf
 
 ## Package CI
 
-Open the [shared workflow](https://github.com/getpatched/actions/blob/315e5589f7644fbefadc1c5359d9be38c3d34be2/.github/workflows/package-ci.yml) at the pin selected by your caller. Each matrix job resolves source assets, verifies downloads, materializes the recipe, builds the source package and binaries, and tests a temporary signed repository. The test clients check signatures, source retrieval and installed versions. Keep paired scanning enabled. The [template](https://github.com/getpatched/packaging-template) pins both the build workflow and its tooling to the same reviewed commit. The pinned [setup lab](setup.md) is a historical exercise and cannot supply current release evidence.
+Open the [shared workflow](https://github.com/getpatched/actions/blob/dfff46d084037a80ce81aa8078a46a67d0b8fa7c/.github/workflows/package-ci.yml) at the pin selected by your caller. Each matrix job resolves source assets, verifies downloads, materializes the recipe, builds the source package and binaries, and tests a temporary signed repository. The test clients check signatures, source retrieval and installed versions. Keep paired scanning enabled. The [template](https://github.com/getpatched/packaging-template) pins both the build workflow and its tooling to the same reviewed commit. The pinned [setup lab](setup.md) is a historical exercise and cannot supply current release evidence.
 
-For every `ci/<target-id>/` directory supply **both installed hooks** and **exactly one upstream test definition**. The [policy and parser](https://github.com/getpatched/actions/blob/315e5589f7644fbefadc1c5359d9be38c3d34be2/scripts/suite_policy.py) reject missing evidence and recognized failure and skip summaries even on zero exit. Inspect the logs and delegated scripts in review. Static checks cannot prove a shell assertion is meaningful.
+For every `ci/<target-id>/` directory supply **both installed hooks** and **exactly one upstream test definition**. The [policy and parser](https://github.com/getpatched/actions/blob/dfff46d084037a80ce81aa8078a46a67d0b8fa7c/scripts/suite_policy.py) reject missing evidence and recognized failure and skip summaries even on zero exit. Inspect the logs and delegated scripts in review. Static checks cannot prove a shell assertion is meaningful.
 
 | File | When and why |
 | --- | --- |
 | `dependencies.txt` | Extra build or upstream-test packages, one per line. |
-| `native-tests.json` | Choose a distribution build that runs upstream tests. Set `{"format":"ctest","minimum":1}` with the reviewed minimum count. Supported formats are `ctest`, `automake`, `fate` and `openssh`. |
+| `native-tests.json` | Choose a distribution build that runs upstream tests. Set `{"format":"ctest","minimum":1}` with the reviewed minimum count. Supported formats are `ctest`, `automake` and `openssh`. |
 | `upstream-tests.json` | Run upstream commands on the patched tree. Mark setup commands with `"setup": true`. Each remaining command must emit a recognized passing harness result. |
 | `upstream.sh` | Run a custom offline suite and write passing JUnit cases to `/reports/upstream-junit.xml`. |
-| `test-assets.json` | Pin external test inputs for the build. Follow the [asset validator](https://github.com/getpatched/actions/blob/315e5589f7644fbefadc1c5359d9be38c3d34be2/scripts/test_assets.py). |
+| `test-assets.json` | Pin external test inputs for the build. Follow the [asset validator](https://github.com/getpatched/actions/blob/dfff46d084037a80ce81aa8078a46a67d0b8fa7c/scripts/test_assets.py). |
 | `smoke.sh` and `smoke-dependencies.txt` | Exercise an installed binary on normal input and check the output. Include tools for installed distro tests here as needed. |
 | `compatibility.sh` and `compatibility-dependencies.txt` | Build and run a small consumer against the installed headers and library. Check both exit status and behavior. |
 | `autopkgtest.sh` | Optional. When present, write the passing case results to `/reports/autopkgtest-summary.txt`. A selected probe does not establish a full autopkgtest pass. |
 
-The [builder](https://github.com/getpatched/actions/blob/315e5589f7644fbefadc1c5359d9be38c3d34be2/scripts/build.sh) sets `DEB_BUILD_OPTIONS='check parallel=1'` and calls `dpkg-buildpackage`. Review `debian/rules` and the log for actual test counts, exclusions and skips. It reapplies the quilt series before an extra suite. The suite runs offline. Declare its dependencies up front.
+The [builder](https://github.com/getpatched/actions/blob/dfff46d084037a80ce81aa8078a46a67d0b8fa7c/scripts/build.sh) sets `DEB_BUILD_OPTIONS='check parallel=1'` and calls `dpkg-buildpackage`. Review `debian/rules` and the log for actual test counts, exclusions and skips. It reapplies the quilt series before an extra suite. The suite runs offline. Declare its dependencies up front.
 
-A missing or failing test blocks the build. Investigate skipped cases and ignored failures. Only individual supported skip records may be approved in a reviewed change to the [shared list](https://github.com/getpatched/actions/blob/315e5589f7644fbefadc1c5359d9be38c3d34be2/scripts/approved-skips.json). Bind the source, target, version, phase, suite and line digest to a reason, review PR and expiry. Never suppress failed assertions or reduce the minimum to achieve a green build.
+A missing or failing test blocks the build. Investigate skipped cases and ignored failures. Only individual supported skip records may be approved in a reviewed change to the [shared list](https://github.com/getpatched/actions/blob/dfff46d084037a80ce81aa8078a46a67d0b8fa7c/scripts/approved-skips.json). Bind the source, target, version, phase, suite and line digest to a reason, review PR and expiry. Never suppress failed assertions or reduce the minimum to achieve a green build.
 
 ### Choose an upstream suite
 

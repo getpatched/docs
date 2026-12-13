@@ -50,7 +50,7 @@ LICENSES/
 | `ci/<target-id>/` | Provide smoke and compatibility scripts plus one upstream test definition for every target. Declare test dependencies and pin offline assets. Follow [the testing guide](testing.md). |
 | README and license files | Document supported userspace, kernel limits, original source, patch purposes, upstream notices, CI and published evidence. Preserve third-party rights. |
 
-Use the [schemas](https://github.com/getpatched/platform/tree/main/schemas) alongside the [Package CI validator](https://github.com/getpatched/actions/blob/315e5589f7644fbefadc1c5359d9be38c3d34be2/scripts/recipe_ci.py) and [release validator](https://github.com/getpatched/platform/blob/main/scripts/package_recipe.py). A schema-valid file can still conflict with profile, license or release policy.
+Use the [schemas](https://github.com/getpatched/platform/tree/main/schemas) alongside the [Package CI validator](https://github.com/getpatched/actions/blob/dfff46d084037a80ce81aa8078a46a67d0b8fa7c/scripts/recipe_ci.py) and [release validator](https://github.com/getpatched/platform/blob/main/scripts/package_recipe.py). A schema-valid file can still conflict with profile, license or release policy.
 
 **Starting with a build-only baseline?** Set `status` to `ci-baseline` in both the target and patch metadata. Keep metadata and target `patches` empty, omit build patches and omit target `releaseAccess`. The validator still expects a positive release serial and candidate version. Baseline status is shared through the metadata file, so keep its target set consistent. A baseline supplies CI evidence only. To introduce the first fix, update the affected target set together.
 
