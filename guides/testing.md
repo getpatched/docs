@@ -6,9 +6,9 @@ The package repository runs the distribution build and ordinary-use tests. Platf
 
 ## Package CI
 
-Open the [shared workflow](https://github.com/getpatched/actions/blob/e2f2ea3c995fb909b73d7bb643177315bf058798/.github/workflows/package-ci.yml) at the pin selected by your caller. Each matrix job resolves source assets, verifies downloads, materializes the recipe, builds the source package and binaries, and tests a temporary signed repository. The test clients check signatures, source retrieval and installed versions. Keep paired scanning enabled. The [template](https://github.com/getpatched/packaging-template) pins both the build workflow and its tooling to the same reviewed commit. The pinned [setup lab](setup.md) is a historical exercise and cannot supply current release evidence.
+Open the [shared workflow](https://github.com/getpatched/actions/blob/72cb4bfc106a695a1966d47ad6279c37e08434e5/.github/workflows/package-ci.yml) at the pin selected by your caller. Each matrix job resolves source assets, verifies downloads, materializes the recipe, builds the source package and binaries, and tests a temporary signed repository. The test clients check signatures, source retrieval and installed versions. Keep paired scanning enabled. The [template](https://github.com/getpatched/packaging-template) pins both the build workflow and its tooling to the same reviewed commit. The pinned [setup lab](setup.md) is a historical exercise and cannot supply current release evidence.
 
-For every `ci/<target-id>/` directory supply **both installed hooks** and **exactly one upstream test definition**. The [policy and parser](https://github.com/getpatched/actions/blob/e2f2ea3c995fb909b73d7bb643177315bf058798/scripts/suite_policy.py) reject missing evidence and recognized failure and skip summaries even on zero exit. Inspect the logs and delegated scripts in review. Static checks cannot prove a shell assertion is meaningful.
+For every `ci/<target-id>/` directory supply **both installed hooks** and **exactly one upstream test definition**. The [policy and parser](https://github.com/getpatched/actions/blob/72cb4bfc106a695a1966d47ad6279c37e08434e5/scripts/suite_policy.py) reject missing evidence and recognized failure and skip summaries even on zero exit. Inspect the logs and delegated scripts in review. Static checks cannot prove a shell assertion is meaningful.
 
 | File | When and why |
 | --- | --- |
@@ -16,14 +16,22 @@ For every `ci/<target-id>/` directory supply **both installed hooks** and **exac
 | `native-tests.json` | Choose a distribution build that runs upstream tests. Set `{"format":"ctest","minimum":1}` with the reviewed minimum count. Supported formats are `ctest`, `automake` and `openssh`. |
 | `upstream-tests.json` | Run upstream commands on the patched tree. Mark setup commands with `"setup": true`. Each remaining command must emit a recognized passing harness result. |
 | `upstream.sh` | Run a custom offline suite and write passing JUnit cases to `/reports/upstream-junit.xml`. |
-| `test-assets.json` | Pin external test inputs for Package CI. The [Platform builder](https://github.com/getpatched/platform/blob/main/scripts/build-package.py) currently has no `/test-assets` mount. Add reviewed support there before onboarding a release that depends on one. Follow the [asset validator](https://github.com/getpatched/actions/blob/e2f2ea3c995fb909b73d7bb643177315bf058798/scripts/test_assets.py). |
+| `test-assets.json` | Pin external test inputs by approved HTTPS origin, exact byte count and SHA-256. See the [asset verifier](https://github.com/getpatched/actions/blob/72cb4bfc106a695a1966d47ad6279c37e08434e5/scripts/test_assets.py). |
 | `smoke.sh` and `smoke-dependencies.txt` | Exercise an installed binary on normal input and check the output. Include tools for installed distro tests here as needed. |
 | `compatibility.sh` and `compatibility-dependencies.txt` | Build and run a small consumer against the installed headers and library. Check both exit status and behavior. |
 | `autopkgtest.sh` | Optional. When present, write the passing case results to `/reports/autopkgtest-summary.txt`. A selected probe does not establish a full autopkgtest pass. |
 
-The [builder](https://github.com/getpatched/actions/blob/e2f2ea3c995fb909b73d7bb643177315bf058798/scripts/build.sh) sets `DEB_BUILD_OPTIONS='check parallel=1'` and calls `dpkg-buildpackage`. Review `debian/rules` and the log for actual test counts, exclusions and skips. It reapplies the quilt series before an extra suite. The suite runs offline. Declare its dependencies up front.
+The [builder](https://github.com/getpatched/actions/blob/72cb4bfc106a695a1966d47ad6279c37e08434e5/scripts/build.sh) sets `DEB_BUILD_OPTIONS='check parallel=1'` and calls `dpkg-buildpackage`. Review `debian/rules` and the log for actual test counts, exclusions and skips. It reapplies the quilt series before an extra suite. The suite runs offline. Declare its dependencies up front.
 
-A missing or failing test blocks the build. Investigate skipped cases and ignored failures. Only individual supported skip records may be approved in a reviewed change to the [shared list](https://github.com/getpatched/actions/blob/e2f2ea3c995fb909b73d7bb643177315bf058798/scripts/approved-skips.json). Bind the source, target, version, phase, suite and line digest to a reason, review PR and expiry. Never suppress failed assertions or reduce the minimum to achieve a green build.
+A missing or failing test blocks the build. Investigate skipped cases and ignored failures. Only individual supported skip records may be approved in a reviewed change to the [shared list](https://github.com/getpatched/actions/blob/72cb4bfc106a695a1966d47ad6279c37e08434e5/scripts/approved-skips.json). Bind the source, target, version, phase, suite and line digest to a reason, review PR and expiry. Never suppress failed assertions or reduce the minimum to achieve a green build.
+
+### Supply test data before the build
+
+If a distribution runs upstream tests inside `dpkg-buildpackage`, a post-build hook is too late to supply their fixtures. The [fixture-aware builder](https://github.com/getpatched/actions/blob/72cb4bfc106a695a1966d47ad6279c37e08434e5/scripts/fixture_data.py) accepts a pinned gzip tarball named `test-data.tar.gz`. Package CI and the [Platform builder](https://github.com/getpatched/platform/blob/e6e0df0793686a4b4f8a0b35d78af4d67bd73b57/scripts/build-package.py) verify the download before the offline build. Both mount the assets read-only at `/test-assets`. The loader copies regular files from `<root>/unittestcases/` to `/build/test/unittestcases/` before the distribution tests. Other filenames are available for explicit upstream commands.
+
+Use the project's published corpus and pin an immutable revision. Check the [entry and size limits](https://github.com/getpatched/actions/blob/72cb4bfc106a695a1966d47ad6279c37e08434e5/README.md) and review the test data license. Keep fixtures out of source packages. Verify the native test counts and failing assertions on every target. A matching checksum only establishes which files were tested.
+
+For an existing release target, coordinate any caller upgrade with the [Platform handoff policy](https://github.com/getpatched/platform/blob/main/scripts/recipe_handoff.py). Both the reusable workflow and its required evidence step must use the exact revision accepted for that target. The starter generates build-only recipes.
 
 ### Choose an upstream suite
 
@@ -50,14 +58,14 @@ Use one to 32 uniquely named suites, argv arrays and timeouts of 1–1800 second
 From a disposable [lab](setup.md), use a separate worktree for the [template caller](https://github.com/getpatched/packaging-template/blob/main/.starter/package-ci.yml) pin. Replace `ready/packaging-libgit2` and its repository name with your generated package or reviewed working checkout. Compare the selected revision with the [accepted pin](https://github.com/getpatched/platform/blob/main/scripts/recipe_handoff.py) before use. The original lab recipe predates the required upstream test definition.
 
 ```bash
-pin=e2f2ea3c995fb909b73d7bb643177315bf058798
+pin=72cb4bfc106a695a1966d47ad6279c37e08434e5
 git -C tooling fetch origin "$pin"
 git -C tooling worktree add --detach ../current-tooling "$pin"
 python3 -B current-tooling/scripts/recipe_ci.py --platform platform \
   --recipe ready/packaging-libgit2 --repository getpatched/packaging-libgit2
 ```
 
-Check the matrix against your configured targets. The generated directory is enough for validation. For a full local run, commit the reviewed recipe in its own repository first. Confirm the [builder](https://github.com/getpatched/actions/blob/e2f2ea3c995fb909b73d7bb643177315bf058798/scripts/build_ci.py) will record the intended Git HEAD. Run the same validator on that clean checkout with `--target <id>` to generate a fresh policy. Use `current-tooling` for the build.
+Check the matrix against your configured targets. The generated directory is enough for validation. For a full local run, commit the reviewed recipe in its own repository first. Confirm the [builder](https://github.com/getpatched/actions/blob/72cb4bfc106a695a1966d47ad6279c37e08434e5/scripts/build_ci.py) will record the intended Git HEAD. Run the same validator on that clean checkout with `--target <id>` to generate a fresh policy. Use `current-tooling` for the build.
 
 ### Run the historical exercise locally
 
