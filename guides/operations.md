@@ -58,8 +58,8 @@ curl disabled list and Debian Trixie stable package versions. The four version s
 the updates and security pockets. Check those separately using signed-index drift. A changed value needs review. An unavailable
 feed means the check could not establish the current value. Neither result authorizes a new source pin.
 
-The diagnostic jobs independently retry the pinned Trixie Poppler and curl recipes, curl's three
-[source profiles](testing.md#compare-test-cases) and Focal libpng installed regressions. Use the job log
+The diagnostic jobs independently retry the pinned Trixie Poppler and curl recipes, curl's four
+[source profiles](testing.md#compare-test-cases) (OpenSSL, GnuTLS, debug with memory tracking and direct IPv4) and Focal libpng installed regressions. Use the job log
 and retained reports to distinguish download or build errors from actual nonpasses. Update or retire the
 reviewed retry pins when the tracked recipe changes. A passing retry requires follow-up on the package PR.
 Only a successful push to the configured branch can supply handoff evidence.
