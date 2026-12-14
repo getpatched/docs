@@ -16,6 +16,34 @@ state alone. Keep decisions in comments so they survive report updates.
 
 ## Confirm the assignment
 
+The [daily coverage check](https://github.com/getpatched/platform/pull/413)
+can flag an active patched recipe even after every Package CI job passes.
+Read `verificationGap` in the report for the exact target. `missing` means
+the target needs Platform enrollment, `version` means policy and recipe
+disagree, and `unverified` means no independent pass matches the current
+revision and patches. Review signed vendor coverage before deciding whether
+to enroll or retire. A baseline has no selected patches. A retired target
+remains in history and needs no release request.
+
+Check that Platform supports the target's installed tests and validates the
+same outcomes independently. If support is missing, record the exact gap
+and leave the issue open. Preserve holds. When ready, follow the
+[verification-only procedure](https://github.com/getpatched/platform/blob/main/docs/package-requests.md#request-a-verification).
+Only a separate [promotion](https://github.com/getpatched/platform/blob/main/docs/release-on-merge.md)
+can authorize publication. Check actual availability in the [catalogue](https://getpatched.dev/releases).
+
+| Catalogue queue | How to read it |
+| --- | --- |
+| Awaiting verification | The patched recipe lacks a matching independent pass. Check enrollment and test support. |
+| Verification blocked | Required checks remain inconclusive. Read the recorded hold and reopening condition. |
+| Awaiting publication | Independent verification passed. Check outstanding approvals and release prerequisites. |
+| Baseline only | An unmodified distribution build supplies a reference for tests. |
+| Historical | A retired version or another patch revision remains available for reference. |
+
+A dash means the evidence needed to calculate that count is unavailable.
+Sponsor and public releases share one total. Moving to public access does
+not add another release.
+
 1. Read the latest successful collection and any newer failed runs. Verify
    the source name, maintained branch, exact recipe commit, release and
    architecture. Check current open PRs, request mappings and existing holds.
