@@ -15,6 +15,7 @@ Working from a GitHub issue? Use the [request goal](https://github.com/getpatche
 | Triage a package, CVE or OS request | [Community and catalogue](guides/community.md) | Connect the issue to reviewed work and evidence |
 | Add a source package or distribution target | [New packages](guides/packages.md) | Prepare a public recipe and its shared workflow |
 | Backport a fix or rebase a package | [Patches and versions](guides/patches.md) | Pin the fix, scope, tests, version and notices |
+| Respond to a daily maintenance issue | [Maintenance](guides/maintenance.md) | Confirm the signal and choose a backport, rebase, retirement or no change |
 | Run upstream, installed and regression tests | [Testing](guides/testing.md) | Identify the reports that prove each claim |
 | Request verification or an authorized release | [Handoff and release](guides/releases.md) | Trace a specific CI attempt to an active channel |
 | Check an install and retrieve source | [APT clients](guides/apt.md) | Verify the exact version, signatures and hashes |
