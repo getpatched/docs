@@ -38,6 +38,8 @@ After review and merge, follow [Reconcile package requests](https://github.com/g
 
 ## 3. Release only with explicit authorization
 
+Confirm the exact signed OpenVEX document and inventory are live before preflight. Compare the reviewed binary SHA-256 values with immutable release assets after publication. The [scanner assessment procedure](https://github.com/getpatched/platform/blob/main/docs/scanner-assessments.md) explains how to verify the attestation, handle expiry and preserve unrelated holds. A signed assessment can exist before a release.
+
 Before approving any tag or merging a package release request, confirm [Platform #392](https://github.com/getpatched/platform/pull/392) is active on main. Earlier reconcilers can dispatch immediately without a final release PR.
 
 Stop here for ordinary testing. A release request can publish real binaries. Obtain release-specific approval and an independent review of the target, changes, upstream and regression evidence, scans, licensing, [stock vendor version checks](https://github.com/getpatched/platform/actions/workflows/vendor-apt-versions.yml) and intended channel.
