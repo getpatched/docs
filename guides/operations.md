@@ -23,6 +23,7 @@ The production Worker uses `ASSETS` for the website and `RELEASES` for a private
 
 | Process | Trigger | Effect |
 | --- | --- | --- |
+| [Daily package maintenance](https://github.com/getpatched/platform/actions/workflows/package-maintenance.yml) | 04:37 UTC daily or manually on main | Check every active recipe and CI baseline. [Platform maintenance issues](maintenance.md) update on changed signals. Manual preview is the default. |
 | Package CI | Caller branch events, PRs, manual checks and weekly default-branch retests in the new template | Tests the declared matrix. A separate drift job may follow a package-specific schedule. |
 | [Upstream watch](https://github.com/getpatched/actions/actions/workflows/upstream-watch.yml) | Wednesday at 07:41 UTC and manual runs on main | Tracks public metadata and repeats pinned diagnostic builds. No staging. |
 | Worker reconciliation | Every minute for release reconciliation, every 15 minutes for sponsors | Checks due work or entitlements. A deadline alone does not sign a snapshot. |

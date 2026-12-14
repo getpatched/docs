@@ -74,6 +74,10 @@ Validate locally with [the current recipe check](testing.md#validate-a-working-r
 
 ## 6. Decide whether to onboard for release
 
+The [daily maintenance inventory](maintenance.md) also covers CI-only recipes.
+Check the first report after a new source or suite lands. Submit reviewed
+upstream references and confirm public advisory and vendor index coverage.
+
 Recipe merges produce the protected push needed for review. Keep credentials and publication triggers in Platform. Use the [repository checklist](release-automation.md) when adding a new source or target. Reserve the final release merge for the approved Platform promotion alone.
 
 A public recipe can remain CI-only. For example, [curl on Trixie](https://github.com/getpatched/packaging-curl/tree/fdfd7b44ab0c4ccdd55b1c932f7971cc95a0e6b2) has its own tests outside Platform's release allowlist.

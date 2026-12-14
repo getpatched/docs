@@ -6,6 +6,9 @@ Work on a branch based on the maintained target. Keep the upstream source in its
 
 ## Trace one patch
 
+For a [daily maintenance issue](maintenance.md), establish the exact target
+and vendor coverage for each selected patch and follow-up first.
+
 For Jammy, [the target](https://github.com/getpatched/packaging-libgit2/blob/dc0f86e4fd044a9436ae8b196a42fd18acab562f/targets/ubuntu/jammy-amd64.json) selects `cve-2026-53584-jammy`. [Patch metadata](https://github.com/getpatched/packaging-libgit2/blob/dc0f86e4fd044a9436ae8b196a42fd18acab562f/patches/metadata.json) maps it to [the patch](https://github.com/getpatched/packaging-libgit2/blob/dc0f86e4fd044a9436ae8b196a42fd18acab562f/patches/CVE-2026-53584-jammy.patch), upstream attribution and test expectations. The Focal recipe selects its own adaptation.
 
 From the lab root, check the exact bytes with Python.

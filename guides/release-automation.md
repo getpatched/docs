@@ -9,6 +9,9 @@ Platform release merge starts publication after approval.
 
 ## Where to make changes
 
+Recurring updates to existing recipes start with [daily maintenance](maintenance.md).
+Platform owns this queue. The requests repository handles community submissions.
+
 The December 2026 review covered these 24 public repositories. Repeat the
 inventory when adding a repository. Check maintained branches, local agent
 instructions, skills, README files and workflows for conflicting guidance.
