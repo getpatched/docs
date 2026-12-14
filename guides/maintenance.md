@@ -16,6 +16,8 @@ state alone. Keep decisions in comments so they survive report updates.
 
 ## Confirm the assignment
 
+Check `assessmentGap` separately from missing verification. A [daily evidence check](https://github.com/getpatched/platform/blob/main/docs/maintenance.md) compares published documents and immutable hashes, flags vendor changes and warns within 14 days of the review deadline. State which evidence changed and the exact next check. Never republish to repair an evidence download.
+
 The [daily coverage check](https://github.com/getpatched/platform/pull/413)
 can flag an active patched recipe even after every Package CI job passes.
 Read `verificationGap` in the report for the exact target. `missing` means
