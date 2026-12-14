@@ -6,6 +6,8 @@ GetPatched backports selected fixes to distribution packages. A public recipe de
 
 ## Start here
 
+Working from a GitHub issue? Use the [request goal](https://github.com/getpatched/requests/blob/main/GOAL.md), then follow the [repository responsibilities](guides/release-automation.md) and [final release PR](guides/releases.md#3-release-only-with-explicit-authorization).
+
 | I want to… | Guide | Result |
 | --- | --- | --- |
 | Understand which repository controls what | [System map](guides/system.md) | Trace a patch from issue to signed index |

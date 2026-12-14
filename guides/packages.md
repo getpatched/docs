@@ -74,6 +74,8 @@ Validate locally with [the current recipe check](testing.md#validate-a-working-r
 
 ## 6. Decide whether to onboard for release
 
+Recipe merges produce the protected push needed for review. Keep credentials and publication triggers in Platform. Use the [repository checklist](release-automation.md) when adding a new source or target. Reserve the final release merge for the approved Platform promotion alone.
+
 A public recipe can remain CI-only. For example, [curl on Trixie](https://github.com/getpatched/packaging-curl/tree/fdfd7b44ab0c4ccdd55b1c932f7971cc95a0e6b2) has its own tests outside Platform's release allowlist.
 
 For release onboarding, submit a separate Platform review. Add the source and exact target policy, binary set, builder and regression dependencies, advisory-to-binary mapping, version, licenses and intended access. Start with an unverified candidate. Update workflow package choices, trusted regression and installed-client coverage, applicable schemas and tests. Review the Worker repository and target allowlists, signed-tag protections, immutable release settings and archive routing before enabling publication. Run [independent verification](releases.md) and review the evidence before changing candidate status or listing a verified release.
