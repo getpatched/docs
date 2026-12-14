@@ -6,7 +6,7 @@ GetPatched backports selected fixes to distribution packages. A public recipe de
 
 ## Start here
 
-Working from a GitHub issue? Use the [request goal](https://github.com/getpatched/requests/blob/main/GOAL.md), then follow the [repository responsibilities](guides/release-automation.md) and [final release PR](guides/releases.md#3-release-only-with-explicit-authorization).
+For a community request, use the [request goal](https://github.com/getpatched/requests/blob/main/GOAL.md). For a Platform issue from daily monitoring, follow [maintenance triage](guides/maintenance.md). Review [repository responsibilities](guides/release-automation.md) and the [final release PR](guides/releases.md#3-release-only-with-explicit-authorization) before release.
 
 | I want to… | Guide | Result |
 | --- | --- | --- |
