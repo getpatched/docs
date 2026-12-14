@@ -32,6 +32,18 @@ and leave the issue open. Preserve holds. When ready, follow the
 Only a separate [promotion](https://github.com/getpatched/platform/blob/main/docs/release-on-merge.md)
 can authorize publication. Check actual availability in the [catalogue](https://getpatched.dev/releases).
 
+| Catalogue queue | How to read it |
+| --- | --- |
+| Awaiting verification | The patched recipe lacks a matching independent pass. Check enrollment and test support. |
+| Verification blocked | Required checks remain inconclusive. Read the recorded hold and reopening condition. |
+| Awaiting publication | Independent verification passed. Check outstanding approvals and release prerequisites. |
+| Baseline only | An unmodified distribution build supplies a reference for tests. |
+| Historical | A retired version or another patch revision remains available for reference. |
+
+A dash means the evidence needed to calculate that count is unavailable.
+Sponsor and public releases share one total. Moving to public access does
+not add another release.
+
 1. Read the latest successful collection and any newer failed runs. Verify
    the source name, maintained branch, exact recipe commit, release and
    architecture. Check current open PRs, request mappings and existing holds.
