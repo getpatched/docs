@@ -29,6 +29,8 @@ Copy the relevant sections into the PR. Repeat the evidence table for each targe
 - [ ] The request pins the current protected source commit and successful push attempt. Verification-only work stops before staging.
 - [ ] Release approval, signer, protected tag object, immutable release settings, vendor comparison and channel policy are confirmed separately.
 - [ ] The protected rebuild matches the verified binary and source hashes. Matching source is retrievable.
+- [ ] The exact independent record and public vendor report are current. Any hold has an objective reopening condition. Private vendor QA is never a prerequisite.
+- [ ] The [release PR](releases.md#3-release-only-with-explicit-authorization) adds only the unchanged preflight file on the same Platform base. Its approval, digest, CI and independent review cover this exact head. Check for previous dispatches and immutable records before merging.
 - [ ] For an early release, anonymous denial and the actual clock are recorded. Active entitlement and eventual promotion are distinct checks.
 - [ ] The public client verifies the key, signatures and hashes, installs the exact version and retrieves source. For promotion, compare with original staged hashes.
 

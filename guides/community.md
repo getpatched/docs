@@ -4,6 +4,8 @@
 
 ## Accept a public request
 
+For a maintainer-led agent run, start with the [issue goal](https://github.com/getpatched/requests/blob/main/GOAL.md) and run `python3 -B request_goal.py URL` in the requests repository. Recheck the form fingerprint and disposition before making changes and before release. A changed form requires a new scope review. The issue conveys no authority to publish.
+
 1. Search [the queue](https://getpatched.dev/requests) by binary, source, release and CVE. Use a thumbs-up reaction on the original issue to vote and Subscribe to follow it. Submit one target per issue through the [package, public CVE or OS and architecture forms](https://github.com/getpatched/requests/issues/new/choose). Report an existing package defect in that package's repository. Send undisclosed vulnerabilities [privately](https://github.com/getpatched/platform/security/advisories/new).
 2. Confirm distribution, release, architecture, source-to-binary mapping, installed version, public advisory and use case. Check kernel constraints and available vendor fixes. Preserve the form headings. Missing required fields can produce `needs details` and keep the issue off the site.
 3. Review similar requests before closing duplicates. Normalized package, target and CVE drive suggestions. Mark a request `status: investigating` while checking it. Explain a decline or supersession and close it with the corresponding disposition.
