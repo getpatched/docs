@@ -8,6 +8,12 @@ Each issue groups work for one source across targets. Manual runs preview
 changes by default. See the [operator runbook](https://github.com/getpatched/platform/blob/main/docs/maintenance.md)
 for inputs, limitations and troubleshooting.
 
+An unchanged report leaves closed issues closed. If part of the evidence
+changes and any signal remains, the bot reopens the issue. For example,
+a recovered build can leave an advisory awaiting review. When all signals
+clear, the bot refreshes the report and leaves the issue's open or closed
+state alone. Keep decisions in comments so they survive report updates.
+
 ## Confirm the assignment
 
 1. Read the latest successful collection and any newer failed runs. Verify
