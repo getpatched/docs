@@ -16,6 +16,22 @@ state alone. Keep decisions in comments so they survive report updates.
 
 ## Confirm the assignment
 
+The [daily coverage check](https://github.com/getpatched/platform/pull/413)
+can flag an active patched recipe even after every Package CI job passes.
+Read `verificationGap` in the report for the exact target. `missing` means
+the target needs Platform enrollment, `version` means policy and recipe
+disagree, and `unverified` means no independent pass matches the current
+revision and patches. Review signed vendor coverage before deciding whether
+to enroll or retire. A baseline has no selected patches. A retired target
+remains in history and needs no release request.
+
+Check that Platform supports the target's installed tests and validates the
+same outcomes independently. If support is missing, record the exact gap
+and leave the issue open. Preserve holds. When ready, follow the
+[verification-only procedure](https://github.com/getpatched/platform/blob/main/docs/package-requests.md#request-a-verification).
+Only a separate [promotion](https://github.com/getpatched/platform/blob/main/docs/release-on-merge.md)
+can authorize publication. Check actual availability in the [catalogue](https://getpatched.dev/releases).
+
 1. Read the latest successful collection and any newer failed runs. Verify
    the source name, maintained branch, exact recipe commit, release and
    architecture. Check current open PRs, request mappings and existing holds.
