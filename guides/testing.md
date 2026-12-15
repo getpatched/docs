@@ -35,7 +35,11 @@ For every `ci/<target-id>/` directory supply **both installed hooks** and **exac
 
 The [builder](https://github.com/getpatched/actions/blob/20dc96a00b1464032d004d745e774549a4730728/scripts/build.sh) sets `DEB_BUILD_OPTIONS='check parallel=1'` and calls `dpkg-buildpackage`. Review `debian/rules` and the log for actual test counts, exclusions and skips. It reapplies the quilt series before an extra suite. The suite runs offline. Declare its dependencies up front.
 
-A missing or failing test blocks the build. Investigate skipped cases and ignored failures. The default path requires an individual supported skip record in the [shared list](https://github.com/getpatched/actions/blob/20dc96a00b1464032d004d745e774549a4730728/scripts/approved-skips.json). Bind the source, target, version, phase, suite and line digest to a reason, review PR and expiry. Never suppress failed assertions or reduce the minimum to achieve a green build.
+For inherited native Perl TAP skips or TODOs, follow the [stock control and review procedure](https://github.com/getpatched/actions/blob/49148b90258e8e28911d58a27c6c0d844f102090/INHERITED-TAP.md). Store the exact pending inventory only in `ci/<target-id>/inherited-tap.json` in the owning package repository. Keep raw logs private. Check the actual Package CI workflow and tooling pins support package-local review. A new patch set or changed build inputs need new evidence. Never add a package exception to shared Actions, copy approval fields or dismiss new failures.
+
+Use the package PR to main as the review URL. Leave reviewer and date fields empty for the independent human review. Document uncovered behavior, alternate tests and the private evidence location in the private handoff. Require independent reproduction and GitHub approval of the completed head by a different organization member or owner. Rerun CI after approval. Keep the PR in draft while blocked. Never use a baseline record for a patched candidate.
+
+A missing or failing test blocks the build. Investigate skipped cases and ignored failures. Outside the package-local inherited TAP procedure, the legacy skip path requires an individual supported skip record in the [shared list](https://github.com/getpatched/actions/blob/20dc96a00b1464032d004d745e774549a4730728/scripts/approved-skips.json). Bind the source, target, version, phase, suite and line digest to a reason, review PR and expiry. Never suppress failed assertions or reduce the minimum to achieve a green build.
 
 ### Supply test data before the build
 
