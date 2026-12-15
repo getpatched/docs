@@ -4,6 +4,9 @@
 
 The package repository runs the distribution build and ordinary-use tests. Platform independently reproduces the security behavior on a baseline and candidate. Review evidence from both. A scanner result alone cannot show that a regression was fixed.
 
+
+For package patch PRs, keep the PR in draft until an independent reviewer can match the proposed tree, target, binary hashes and selected advisories to complete installed baseline and candidate results from both executions. Record any missing evidence, the next check and the responsible repository. Recheck after a head or base change. Package CI alone is insufficient. A protected push cannot establish pre-merge verification. Never substitute a release request for verification.
+
 ## Separate the package change from the test environment
 
 | Change | Where to put it | What reviewers should check |
