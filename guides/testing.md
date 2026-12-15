@@ -149,6 +149,15 @@ For other targets substitute the validated policy and a fresh output directory. 
 
 ## Platform verification
 
+For all sources, follow [Platform report replay](https://github.com/getpatched/platform/blob/main/docs/independent-verification.md)
+after a successful verification-only run. On a Platform revision with
+`scripts/report_replay.py`, use `python3 -B scripts/report_replay.py --run RUN_ID`
+with the numeric Platform run ID. Review the attempt, archive digest,
+ordered patches, primary and scanner results, and all advisory coverage.
+Check the protected recipe still matches. A green replay alone cannot
+approve a PR or authorize publication. Record any missing evidence and
+check retry eligibility before requesting another run.
+
 Follow the [scanner assessment procedure](https://github.com/getpatched/platform/blob/main/docs/scanner-assessments.md) for each verified target. In Platform, `python3 -B scripts/assessment.py observe --run RUN_ID --output verification/assessments` downloads the pinned archive and writes a new pending review without overwriting an existing record. For a renewal, use a fresh temporary output directory and compare the result with the retained record. Explain raw matches per binary, including unpatched siblings. Preserve installed results and scope. Stop on any new or unexplained finding. Generate OpenVEX only after a supported decision. Obtain independent review and protected CI.
 
 Use [verification only](releases.md) for a package in Platform policy. The [trusted build](https://github.com/getpatched/platform/blob/main/scripts/build-package.py) resolves the exact source commit and runs its own checks. Review `upstream-evidence.json` from the Platform rebuild alongside the public Package CI evidence. Both builders require upstream results. Platform reruns smoke and compatibility offline against its own candidate. Match `installed-hooks.json` to the binary hashes and confirm the private rebuild produces the same report before registration.
